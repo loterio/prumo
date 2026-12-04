@@ -39,8 +39,8 @@ class Ensaio(unittest.TestCase):
         else:
             self.assertEqual(resultado.stderr, "")
 
-    def corrigir(self, nome, classe="apagar-tag"):
-        return (f"tipo: corrigir\nnivel: 2\ntrabalho: ensaio\nrodada: {nome}\n"
+    def corrigir(self, nome, classe="apagar-tag", nivel=2):
+        return (f"tipo: corrigir\nnivel: {nivel}\ntrabalho: ensaio\nrodada: {nome}\n"
                 f"classe: {classe}\ninvariante: Cada pedido produz um efeito.")
 
     def test_historico_de_quatro_de_dezembro(self):
@@ -72,6 +72,36 @@ class Ensaio(unittest.TestCase):
         self.despacho(self.corrigir("B", "nova, tag"))
         self.assertIn("desarmado", self.cli("status", "ensaio"))
         self.despacho(self.corrigir("C", "tag"), 2, "tag")
+
+    def test_rodada_final_limita_correcao_de_nivel_tres(self):
+        ficha = self.raiz / "ficha.md"
+        ficha.write_text("Contrato aprovado.", encoding="utf-8")
+        self.cli("abrir", "ensaio", "--nivel", "3", "--ficha", str(ficha))
+        self.cli("decisao", "ensaio", "--texto", "Ficha aprovada.")
+        self.despacho(self.corrigir("A", nivel=3))
+        self.despacho(self.corrigir("B", "outra", nivel=3))
+
+        self.cli("decisao", "ensaio", "--texto", "Autorizar RODADA FINAL.")
+        self.cli("rodada", "ensaio", "--rodada", "revisao", "--classe", "concorrencia")
+        self.cli("rodada", "ensaio", "--rodada", "C", "--classe", "tag")
+        self.despacho(self.corrigir("C", "tag", nivel=3))
+        self.despacho(self.corrigir("C", "tag", nivel=3))
+
+        caminho = self.raiz / "trabalhos/ensaio.json"
+        antes = caminho.read_bytes()
+        limite = "Registre uma pendência ou apresente a prova ponta a ponta."
+        self.despacho(self.corrigir("D", "nova", nivel=3), 2, limite,
+                      ferramenta="mcp__t3-code__delegate_task")
+        self.assertEqual(caminho.read_bytes(), antes)
+
+        self.cli("decisao", "ensaio", "--texto", "Registrar o resultado da prova.")
+        self.despacho(self.corrigir("D", "nova", nivel=3), 2, limite)
+
+    def test_rodada_final_nao_limita_nivel_dois(self):
+        self.cli("abrir", "ensaio", "--nivel", "2")
+        self.cli("decisao", "ensaio", "--texto", "Rodada final.")
+        self.despacho(self.corrigir("A"))
+        self.despacho(self.corrigir("B", "nova"))
 
     def test_abertura_automatica_nivel_dois(self):
         self.despacho("tipo: pesquisa\nnivel: 2\ntrabalho: ensaio")

@@ -10,3 +10,7 @@ Preencha em uma página antes de executar.
 - **Revisão fresca:** registre quem leu com contexto independente, objeções verificadas, decisão e justificativa. Mantenha a entrada desligada até a prova.
 
 Com as travas, vincule a ficha ao abrir o trabalho e registre a conclusão da revisão com `decisao --texto`.
+
+## Peças (opcional)
+
+Para cada peça, registre o contrato (o que entra e o que sai), o dono, os arquivos que só ela toca e o teste de solda. Despache ao mesmo tempo as peças com contrato fechado e sem arquivos em comum, cada uma em seu checkout. A solda é o teste de integração das peças reunidas.

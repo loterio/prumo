@@ -12,6 +12,20 @@ trabalho: <id>
 Entregue <comportamento> no escopo <arquivos ou fluxo>. Siga <plano ou ficha>. Demonstre <teste ou evidência> e relate o que ficou de fora.
 ```
 
+## Implementar uma peça
+
+Use um checkout por peça e despache em paralelo quando os contratos estiverem fechados e os arquivos forem exclusivos.
+
+```text
+tipo: implementar
+nivel: 3
+trabalho: <id>
+
+Implemente <peça> no checkout <checkout da peça>. Dono <responsável>.
+Receba <entrada> e entregue <saída>. Edite apenas <arquivos exclusivos>.
+Rode <teste da peça> e devolva a evidência para a solda <teste de integração das peças reunidas>.
+```
+
 ## Corrigir
 
 Nunca peça “corrija estes N achados”. Identifique a causa comum e a regra violada.

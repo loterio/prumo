@@ -88,6 +88,9 @@ def validar(entrada, registro):
                 raise registro.Recusa("Registre a revisão fresca da ficha com decisao --texto.")
         if correcao:
             rodada = registro.evento_rodada(campos["rodada"], campos["classe"].split(","), eventos)
+            if nivel == "3" and registro.rodada_final(eventos) not in (None, rodada["rodada"]):
+                raise registro.Recusa("A rodada final de nível 3 já foi despachada. "
+                                      "Registre uma pendência ou apresente a prova ponta a ponta.")
             rodada["origem"] = "despacho"
             classes = registro.bloqueios([*eventos, rodada])
             if classes:

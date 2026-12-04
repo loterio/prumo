@@ -95,6 +95,18 @@ def bloqueios(eventos):
     return sorted(armadas)
 
 
+def rodada_final(eventos):
+    autorizada = False
+    for evento in eventos:
+        if evento["tipo"] == "decisao" and re.search(
+            r"\brodada\s+final\b", evento.get("texto", ""), re.I
+        ):
+            autorizada = True
+        elif autorizada and evento["tipo"] == "rodada" and evento.get("origem") == "despacho":
+            return evento["rodada"]
+    return None
+
+
 def atualizar(args):
     with editar(args.id, criar=args.comando == "abrir") as dados:
         if args.comando == "abrir":

@@ -9,3 +9,7 @@ Entre N e P, novos testes mostraram que era possível gastar a cota sem guardar 
 Na frente Q, a cobrança passou a usar um diário com chave estável. A equipe explicitou também quem podia escrever as tags, quais estados antigos de fato existiam e qual desvio de cota podia aceitar. Repetir uma volta sem pedido novo continuou inaceitável. A frente R tratou o efeito operacional restante.
 
 A ficha de desenho estima sete rodadas, com cerca de 60% do custo em retrabalho. Uma revisão fresca de desenho identificou o problema que levaria a outra rodada. Daí a regra do Prumo: quando a classe se repete, leia o histórico e decida sobre o desenho antes de mandar corrigir de novo.
+
+## Teto de revisões na v0.2
+
+Em 04/12, o trabalho `endurece-construtor` acionou o disjuntor duas vezes. As revisões de mesa da máquina de estados sempre encontravam mais um corte. O nível 3 passou a ter uma revisão de desenho, uma de código e até uma rodada de correção dos achados da revisão de código. Novos achados viram pendências escritas, e a autorização para ir ao ar depende de uma prova real ponta a ponta.
