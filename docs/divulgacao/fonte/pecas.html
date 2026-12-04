@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Prumo: peças</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=block" rel="stylesheet">
+<style>
+:root{
+  --royal:#0131CD; --navy:#050B2E; --limao:#B9FC00; --branco:#FFFFFF;
+  --tinta:#0A1640; --tinta2:#3A4775; --rosa:#FC3B7F; --verde:#018D3E;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff}
+#peca{position:relative;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:var(--tinta)}
+#peca.escura{color:#fff}
+canvas.fundo{position:absolute;inset:0;image-rendering:pixelated}
+.conteudo{position:absolute;inset:0;padding:88px;display:flex;flex-direction:column}
+.topo{display:flex;align-items:center;justify-content:space-between}
+.marca{display:flex;align-items:center;gap:18px}
+.marca canvas{image-rendering:pixelated;border-radius:14px}
+.marca b{font-family:"Inter Tight";font-weight:700;font-size:46px;letter-spacing:-.02em}
+.marca i{font-family:"JetBrains Mono";font-style:normal;font-size:22px;opacity:.7;align-self:flex-end;margin-bottom:6px;margin-left:-8px}
+.pag{font-family:"JetBrains Mono";font-size:26px;letter-spacing:.18em;opacity:.75}
+h1{font-family:"Inter Tight";font-weight:700;letter-spacing:-.035em;line-height:1.02}
+.chip{display:inline-block;font-family:"JetBrains Mono";font-weight:500;letter-spacing:.08em;text-transform:uppercase;
+  border:2px solid rgba(10,22,64,.18);background:rgba(255,255,255,.7);border-radius:999px;padding:12px 24px;font-size:22px}
+.escura .chip{border-color:rgba(255,255,255,.25);background:rgba(5,11,46,.55);color:#DCE6FF}
+.card{background:rgba(255,255,255,.94);border:1px solid rgba(1,49,205,.10);border-radius:26px;
+  box-shadow:0 18px 50px rgba(1,25,110,.16);padding:40px}
+.escura .card{background:rgba(5,11,46,.72);border:1.5px solid rgba(160,185,255,.22);box-shadow:none;color:#fff}
+.mono{font-family:"JetBrains Mono"}
+.sub{font-size:38px;line-height:1.3;font-weight:500}
+.lista{display:flex;flex-direction:column;gap:30px}
+.item{display:flex;gap:24px;align-items:flex-start;font-size:33px;line-height:1.3;font-weight:500}
+.item canvas{flex:none;margin-top:6px;image-rendering:pixelated}
+.grade{display:grid;gap:22px}
+.rot{font-size:27px;line-height:1.3;color:var(--tinta2);margin-top:14px}
+.escura .rot{color:#C9D6FF}
+canvas.px{image-rendering:pixelated;display:block;align-self:flex-start;flex:none}
+.faixa{background:#0131CD;color:#fff;border-radius:26px;padding:34px 40px;font-family:'Inter Tight';font-weight:700;letter-spacing:-.02em;font-size:40px;line-height:1.2;box-shadow:0 18px 50px rgba(1,25,110,.25)}
+.terminal{font-family:"JetBrains Mono";font-size:22px;line-height:1.55;white-space:pre-wrap}
+.terminal .ok{color:#9DB8FF}.terminal .nao{color:var(--limao)}
+</style>
+</head>
+<body>
+<div id="peca"></div>
+<script>
+/* ---------- utilidades ---------- */
+const P = new URLSearchParams(location.search);
+const PECA = P.get('peca') || 'capa';
+const SEMENTE = {capa:7,1:11,2:23,3:5,4:41,5:13,6:3}[PECA] || 1;
+let s = SEMENTE * 9301 + 49297;
+const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const BAYER = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]].map(r=>r.map(v=>v/16-.5));
+
+const CLARA = ['#F6F8FF','#EDF2FF','#E0E9FF','#CEDCFF','#B6CAFF','#97B1FF','#7092FF','#4A72F5','#2552E3','#0131CD','#0127A8'];
+const ESCURA = ['#030820','#050D2C','#081438','#0B1C4D','#0E2563','#11307E','#153D9C','#1B4CC0','#2A62E0','#4A80F7','#7FA6FF'];
+
+function el(tag, attrs={}, html=''){const e=document.createElement(tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(html)e.innerHTML=html;return e}
+
+/* fundo em mosaico de pixels com pontilhado (dither) */
+function fundo(W,H,{rampa,cel=18,campo}){
+  const c=el('canvas',{class:'fundo',width:W,height:H});
+  const g=c.getContext('2d');
+  const cols=Math.ceil(W/cel), rows=Math.ceil(H/cel);
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+    const x=i/cols, y=j/rows;
+    let t=campo(x,y);
+    t+=BAYER[j%4][i%4]*0.16 + (rnd()-.5)*0.14;
+    if(rnd()<0.025) t+= (rnd()<.5?-1:1)*0.18; // faíscas soltas
+    const k=clamp(Math.round(t*(rampa.length-1)),0,rampa.length-1);
+    g.fillStyle=rampa[k]; g.fillRect(i*cel,j*cel,cel,cel);
+  }
+  return c;
+}
+
+/* marcadores da margem direita: réguas de nível em pixel */
+function marcadores(W,H,quantos,escura){
+  const c=el('canvas',{class:'fundo',width:W,height:H});
+  const g=c.getContext('2d');
+  const cores=escura?['#B9FC00','#FFFFFF','#7FA6FF','#FC3B7F','#B9FC00']:['#0131CD','#050B2E','#B9FC00','#018D3E','#FC3B7F'];
+  const u=8;
+  for(let n=0;n<quantos;n++){
+    const y=Math.round((0.1+0.82*(n+rnd()*.6)/quantos)*H/u)*u;
+    const x=W-(rnd()<.5?48:72);
+    const cor=cores[n%cores.length];
+    g.fillStyle=cor; g.fillRect(x,y,u*4,u*3);
+    g.fillStyle=(cor==='#FFFFFF'||cor==='#B9FC00')?'#050B2E':'#FFFFFF';
+    g.fillRect(x+u,y+u,u*2,u);
+  }
+  return c;
+}
+
+/* fonte de pontos 5x7 */
+const G={
+'0':['.###.','#...#','#..##','#.#.#','##..#','#...#','.###.'],
+'1':['..#..','.##..','..#..','..#..','..#..','..#..','.###.'],
+'2':['.###.','#...#','....#','...#.','..#..','.#...','#####'],
+'3':['####.','....#','....#','.###.','....#','....#','####.'],
+'4':['...#.','..##.','.#.#.','#..#.','#####','...#.','...#.'],
+'5':['#####','#....','####.','....#','....#','#...#','.###.'],
+'6':['..##.','.#...','#....','####.','#...#','#...#','.###.'],
+'7':['#####','....#','...#.','..#..','.#...','.#...','.#...'],
+'8':['.###.','#...#','#...#','.###.','#...#','#...#','.###.'],
+'9':['.###.','#...#','#...#','.####','....#','...#.','.##..'],
+'+':['.....','..#..','..#..','#####','..#..','..#..','.....'],
+'-':['...','...','...','###','...','...','...'],
+'~':['.....','.....','.#...','#.#.#','...#.','.....','.....'],
+'%':['##...','##..#','...#.','..#..','.#...','#..##','...##'],
+'/':['....#','...#.','...#.','..#..','.#...','.#...','#....'],
+'ª':['.##.','...#','.###','#..#','.###','....','####'],
+'x':['.....','#...#','.#.#.','..#..','.#.#.','#...#','.....'],
+' ':['...','...','...','...','...','...','...'],
+};
+function pontos(txt,{u=12,cor='#0131CD',gap=.16}={}){
+  const partes=[...txt].map(ch=>({gl:G[ch]||G[' '],k:ch==='ª'?.55:1}));
+  const larg=partes.reduce((a,p)=>a+(p.gl[0].length+1)*u*p.k,-u);
+  const c=el('canvas',{class:'px',width:Math.ceil(larg),height:7*u});
+  const g=c.getContext('2d'); g.fillStyle=cor;
+  let ox=0;
+  for(const {gl,k} of partes){
+    const v=u*k, d=Math.round(v*gap);
+    gl.forEach((lin,j)=>[...lin].forEach((p,i)=>{if(p==='#')g.fillRect(ox+i*v+d/2,j*v+d/2,v-d,v-d)}));
+    ox+=(gl[0].length+1)*v;
+  }
+  return c;
+}
+/* o prumo: peso em pixel com sombreado */
+const PESO=[
+'......aaa......',
+'......a.a......',
+'.....bbbbb.....',
+'....bbbbbbb....',
+'...#########...',
+'...#########...',
+'...#########...',
+'...#########...',
+'...#########...',
+'....#######....',
+'....#######....',
+'.....#####.....',
+'.....#####.....',
+'......###......',
+'......###......',
+'.......#.......',
+'.......#.......',
+];
+function peso(u,{fio=0,corFio='rgba(255,255,255,.85)'}={}){
+  const W=15*u, H=(PESO.length)*u+fio;
+  const c=el('canvas',{class:'px',width:W,height:H});
+  const g=c.getContext('2d');
+  // fio pontilhado
+  for(let y=0;y<fio;y+=u*2){g.fillStyle=corFio;g.fillRect(7*u,y,u,u)}
+  PESO.forEach((lin,j)=>[...lin].forEach((p,i)=>{
+    if(p==='.')return;
+    let cor;
+    if(p==='a')cor='#E8EDFF';
+    else if(p==='b')cor=i<7?'#FFFFFF':i<9?'#D6DEF5':'#A9B6DA';
+    else{
+      // sombreado do corpo: brilho à esquerda, sombra à direita
+      const lin0=lin.indexOf('#'), lin1=lin.lastIndexOf('#');
+      const t=(i-lin0)/Math.max(1,lin1-lin0);
+      cor=t<.18?'#F0FFB8':t<.42?'#D4FF4D':t<.72?'#B9FC00':t<.9?'#8FCC00':'#5E8F00';
+      if(j<=5&&t<.5)cor='#F0FFB8';
+    }
+    g.fillStyle=cor; g.fillRect(i*u,fio+j*u,u,u);
+  }));
+  // linha divisória do cabeçote
+  g.fillStyle='rgba(5,11,46,.22)'; g.fillRect(3*u,fio+4*u,9*u,Math.max(2,u/4));
+  return c;
+}
+
+/* ícone da marca: peso pequeno num quadrado royal */
+function icone(tam){
+  const c=el('canvas',{width:tam,height:tam});
+  const g=c.getContext('2d');
+  const u=tam/16;
+  g.fillStyle='#0131CD';g.fillRect(0,0,tam,tam);
+  // pontilhado interno sutil
+  for(let j=0;j<16;j++)for(let i=0;i<16;i++){ if((i+j)%2===0&&j>9){g.fillStyle='rgba(255,255,255,.07)';g.fillRect(i*u,j*u,u,u)} }
+  g.fillStyle='rgba(255,255,255,.9)';
+  for(let y=0;y<3;y++)g.fillRect(7.5*u-u/2,y*u,u,u*.6);
+  const mini=['..###..','.#####.','#######','#######','.#####.','..###..','...#...'];
+  mini.forEach((l,j)=>[...l].forEach((p,i)=>{if(p==='#'){g.fillStyle=i<3?'#E4FF8A':i<5?'#B9FC00':'#8FCC00';g.fillRect((4.5+i)*u,(4+j)*u,u,u)}}));
+  g.fillStyle='#fff';g.fillRect(6.5*u,3*u,3*u,u);
+  return c;
+}
+function marca(escura){
+  const d=el('div',{class:'marca'});
+  d.append(icone(64));
+  d.append(el('b',{},'prumo'));
+  d.append(el('i',{},'.skill'));
+  return d;
+}
+function topo(n,escura){
+  const t=el('div',{class:'topo'});
+  t.append(marca(escura));
+  if(n)t.append(el('span',{class:'pag'},`${n} / 6`));
+  return t;
+}
+/* ícones pequenos: x rosa e check verde em pixel */
+function sinal(tipo,u=6){
+  const m=tipo==='x'?['#.....#','.#...#.','..#.#..','...#...','..#.#..','.#...#.','#.....#']
+                    :['......#','.....##','#...##.','##.##..','.###...','..#....','.......'];
+  const c=el('canvas',{width:9*u,height:9*u});
+  const g=c.getContext('2d');
+  g.fillStyle=tipo==='x'?'#FC3B7F':'#018D3E';g.fillRect(0,0,9*u,9*u);
+  g.fillStyle='#fff';
+  m.forEach((l,j)=>[...l].forEach((p,i)=>{if(p==='#')g.fillRect((i+1)*u,(j+1)*u,u,u)}));
+  return c;
+}
+
+/* ---------- campos de gradiente ---------- */
+const campoClaro=(x,y)=>0.04+0.62*Math.pow(y,1.5)+0.42*Math.pow(x,2.2)*(0.4+y);
+const campoClaroTopo=(x,y)=>0.03+0.5*Math.pow(y,1.8)+0.5*Math.pow(x,2.4)*(0.3+y);
+const campoEscuro=(cx,cy,r=.45)=>(x,y)=>{const d=Math.hypot((x-cx)*1.1,(y-cy));return clamp(0.12+0.62*Math.exp(-(d*d)/(r*r))+0.08*y,0,1)};
+
+/* ---------- peças ---------- */
+const peca=document.getElementById('peca');
+function montar(W,H,escura,rampa,campo,cel){
+  peca.style.width=W+'px';peca.style.height=H+'px';
+  if(escura)peca.classList.add('escura');
+  peca.append(fundo(W,H,{rampa,campo,cel}));
+  const cont=el('div',{class:'conteudo'});
+  peca.append(cont);
+  return cont;
+}
+
+const PECAS={
+capa(){
+  const W=1280,H=640;
+  const c=montar(W,H,true,ESCURA,campoEscuro(.78,.55,.5),16);
+  peca.append(marcadores(W,H,0,true));
+  c.style.padding='64px 72px';
+  c.append(marca(true));
+  const h=el('h1',{style:'font-size:76px;margin-top:56px;max-width:760px'},'Muito movimento,<br>pouca execução.');
+  const sub=el('p',{class:'sub',style:'font-size:28px;margin-top:26px;max-width:700px;color:#C9D6FF;font-weight:500'},
+    'Uma skill para agentes de IA enquadrarem o risco, combinarem o que precisa ser verdade e pararem de corrigir em círculo.');
+  const chip=el('div',{style:'margin-top:auto'});
+  chip.append(el('span',{class:'chip',style:'font-size:18px;padding:10px 20px'},'v0.1 · skill + travas · Claude Code e Codex'));
+  c.append(h,sub,chip);
+  const p=peso(14,{fio:150});
+  Object.assign(p.style,{position:'absolute',right:'150px',top:'0px'});
+  peca.append(p);
+},
+1(){
+  const W=1080,H=1350;
+  const c=montar(W,H,false,CLARA,campoClaro,18);
+  peca.append(marcadores(W,H,6,false));
+  c.append(topo(1));
+  c.append(el('div',{style:'margin-top:90px'},'<span class="chip">04/12/2026 · caso real</span>'));
+  c.append(el('h1',{style:'font-size:104px;margin-top:40px'},'Muito<br>movimento,<br>pouca<br>execução.'));
+  c.append(el('p',{class:'sub',style:'margin-top:44px;max-width:560px'},'Como sete rodadas corrigindo o mesmo problema viraram uma skill que ensina agentes de IA a parar.'));
+  const p=peso(20,{fio:860,corFio:'rgba(5,11,46,.45)'});
+  Object.assign(p.style,{position:'absolute',right:'110px',top:'0'});
+  peca.append(p);
+},
+2(){
+  const W=1080,H=1350;
+  const c=montar(W,H,true,ESCURA,campoEscuro(.5,.3,.55),18);
+  peca.append(marcadores(W,H,6,true));
+  c.append(topo(2,true));
+  const n=pontos('7',{u:58,cor:'#9DB8FF'});
+  n.style.marginTop='90px';
+  c.append(n);
+  c.append(el('h1',{style:'font-size:74px;margin-top:48px'},'rodadas corrigindo<br>variantes do mesmo<br>problema.'));
+  const gr=el('div',{class:'grade',style:'grid-template-columns:1fr 1fr 1fr;margin-top:auto'});
+  [['60%','do custo foi retrabalho, pela estimativa da ficha'],['6ª','rodada em que as regras foram escritas'],['8ª','rodada que um olhar fresco evitou em minutos']].forEach(([num,txt])=>{
+    const k=el('div',{class:'card',style:'padding:30px'});
+    k.append(pontos(num,{u:11,cor:'#B9FC00'}));
+    k.append(el('div',{class:'rot',style:'font-size:24px'},txt));
+    gr.append(k);
+  });
+  c.append(gr);
+},
+3(){
+  const W=1080,H=1350;
+  const c=montar(W,H,false,CLARA,campoClaroTopo,18);
+  peca.append(marcadores(W,H,6,false));
+  c.append(topo(3));
+  c.append(el('h1',{style:'font-size:92px;margin-top:80px'},'Por que os furos<br>vazavam.'));
+  const k=el('div',{class:'card lista',style:'margin-top:56px'});
+  [
+    'Os pedidos premiavam movimento: “corrija estes N achados”, “ache mais”.',
+    'Ninguém tinha a pergunta: por que isso continua aparecendo?',
+    'O freio contava por tarefa. Cada frente nova zerava o contador.',
+    'As lições viravam nota. E nota não trava nada.',
+  ].forEach(t=>{const it=el('div',{class:'item'});it.append(sinal('x'));it.append(el('span',{},t));k.append(it)});
+  c.append(k);
+  c.append(el('div',{class:'faixa',style:'margin-top:auto'},'Não faltou conhecimento técnico.<br>Faltou pensar na hora certa.'));
+},
+4(){
+  const W=1080,H=1350;
+  const c=montar(W,H,false,CLARA,campoClaro,18);
+  peca.append(marcadores(W,H,5,false));
+  c.append(topo(4));
+  c.append(el('h1',{style:'font-size:90px;margin-top:80px'},'Rigor do tamanho<br>do risco.'));
+  const gr=el('div',{class:'grade',style:'margin-top:52px'});
+  [
+    ['1','Desfaz com um comando','Faz, confere rodando, commit.'],
+    ['2','Comportamento novo, reversível','Plano de 5 linhas, testes, uma revisão e no máximo uma rodada de correção.'],
+    ['3','Estado, dinheiro, produção, terceiros ou credencial','Ficha de uma página, revisão fresca do desenho, disjuntor e prova ponta a ponta antes de ligar.'],
+  ].forEach(([n,t,d])=>{
+    const k=el('div',{class:'card',style:'display:flex;gap:34px;align-items:flex-start;padding:34px 40px'});
+    k.append(pontos(n,{u:14,cor:'#0131CD'}));
+    const tx=el('div');
+    tx.append(el('div',{style:'font-family:Inter Tight;font-weight:700;font-size:36px;letter-spacing:-.02em;line-height:1.15'},t));
+    tx.append(el('div',{class:'rot',style:'font-size:28px'},d));
+    k.append(tx);gr.append(k);
+  });
+  c.append(gr);
+  c.append(el('div',{style:'margin-top:auto'},'<span class="chip">Na dúvida entre 1 e 2, é 1</span>'));
+},
+5(){
+  const W=1080,H=1350;
+  const c=montar(W,H,true,ESCURA,campoEscuro(.8,.62,.42),18);
+  peca.append(marcadores(W,H,0,true));
+  c.append(topo(5,true));
+  const n=pontos('2ª',{u:46,cor:'#9DB8FF'});
+  n.style.marginTop='90px';
+  c.append(n);
+  c.append(el('h1',{style:'font-size:62px;margin-top:44px;max-width:860px'},'ocorrência da mesma classe de problema trava as correções.'));
+  c.append(el('p',{class:'sub',style:'margin-top:30px;font-size:32px;color:#C9D6FF;max-width:600px'},'Um olhar fresco lê o histórico, não o código, e decide: redesenhar ou parar.'));
+  const k=el('div',{class:'card terminal',style:'margin-top:auto;padding:34px 38px'});
+  k.innerHTML='<span class="ok">tipo: corrigir · rodada: M · classe: apagar-tag</span>\n<span class="nao">Prumo: O disjuntor impede esta correção: apagar-tag. Reveja o histórico e registre a decisão de desenho.</span>';
+  c.append(k);
+  const p=peso(16,{fio:240});
+  Object.assign(p.style,{position:'absolute',right:'130px',top:'0'});
+  peca.append(p);
+},
+6(){
+  const W=1080,H=1350;
+  const c=montar(W,H,false,CLARA,campoClaroTopo,18);
+  peca.append(marcadores(W,H,6,false));
+  c.append(topo(6));
+  c.append(el('h1',{style:'font-size:88px;margin-top:80px'},'No mesmo dia,<br>ele nos parou.'));
+  const k=el('div',{class:'card',style:'margin-top:52px'});
+  const gr=el('div',{class:'grade',style:'grid-template-columns:1fr;gap:34px'});
+  [['2ª','rodada em que o ensaio sobre o histórico teria parado. Foram sete.'],
+   ['-183','linhas de produção no redesenho, que tirou caminho em vez de remendar.'],
+   ['18','testes nas travas, incluindo o ensaio sobre o histórico real.']].forEach(([num,txt])=>{
+    const row=el('div',{style:'display:flex;gap:34px;align-items:center'});
+    const box=el('div',{style:'width:270px;flex:none'});box.append(pontos(num,{u:12,cor:'#0131CD'}));
+    row.append(box);row.append(el('div',{class:'rot',style:'margin:0;font-size:29px;color:#0A1640'},txt));
+    gr.append(row);
+  });
+  k.append(gr);c.append(k);
+  c.append(el('div',{class:'faixa',style:'margin-top:auto;font-size:46px'},'Pensar o mínimo necessário,<br>no momento certo.'));
+},
+};
+PECAS[PECA]();
+document.fonts.ready.then(()=>document.body.setAttribute('data-pronto','1'));
+</script>
+</body>
+</html>
