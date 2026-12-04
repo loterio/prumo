@@ -58,21 +58,40 @@ def chave(texto):
     return unicodedata.normalize("NFC", texto.strip().casefold())
 
 
+def evento_rodada(nome, classes, eventos):
+    classes = sorted({chave(c) for c in classes})
+    if "" in classes:
+        raise Recusa("Informe uma classe não vazia.")
+    if nome is None:
+        nome = f"#{len(eventos) + 1}"
+    else:
+        nome = nome.strip()
+        if not nome or nome.startswith("#"):
+            raise Recusa("Informe uma rodada não vazia, sem o prefixo #.")
+    return {"tipo": "rodada", "rodada": nome, "classes": classes}
+
+
 def bloqueios(eventos):
     vistas = set()
     classes = set()
+    desde_decisao = set()
     armadas = set()
     for evento in eventos:
         if evento["tipo"] == "decisao":
             armadas.clear()
+            desde_decisao.clear()
         elif evento["tipo"] == "rodada":
+            # A decisão autoriza a retomada pelo hook. Um achado novo da
+            # revisão manual continua contando contra todo o histórico.
+            anteriores = desde_decisao if evento.get("origem") == "despacho" else classes
             for classe in evento["classes"]:
                 par = (classe, evento["rodada"])
                 if par not in vistas:
-                    if classe in classes:
+                    if classe in anteriores:
                         armadas.add(classe)
                     vistas.add(par)
                     classes.add(classe)
+                desde_decisao.add(classe)
     return sorted(armadas)
 
 
@@ -96,16 +115,10 @@ def atualizar(args):
             dados["eventos"].append({"tipo": "decisao", "texto": args.texto.strip()})
         else:
             eventos = dados["eventos"]
-            classes = sorted({chave(c) for c in args.classe})
-            if "" in classes:
-                raise Recusa("Informe uma classe por opção --classe.")
-            # O prefixo reservado evita colisão entre nomes explícitos e automáticos.
-            nome = args.rodada.strip() if args.rodada is not None else f"#{len(eventos) + 1}"
-            if not nome or (args.rodada is not None and nome.startswith("#")):
-                raise Recusa("Informe uma rodada não vazia, sem o prefixo #.")
-            eventos.append({"tipo": "rodada", "rodada": nome, "classes": classes,
-                            "achado": args.achado})
-            print(f"Rodada {nome}.")
+            evento = evento_rodada(args.rodada, args.classe, eventos)
+            evento["achado"] = args.achado
+            eventos.append(evento)
+            print(f"Rodada {evento['rodada']}.")
 
 
 def principal():

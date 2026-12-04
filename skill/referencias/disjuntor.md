@@ -14,8 +14,8 @@ python prumo_rodadas.py listar
 
 Cada chamada a `rodada` sem nome cria uma rodada nova. Para complementar ou repetir o registro da mesma rodada, informe sempre o mesmo nome com `--rodada`. Nomes explícitos distinguem maiúsculas de minúsculas e não começam com #. Classes ignoram caixa, espaços nas pontas e diferenças de composição Unicode. Repita `--classe` para informar várias.
 
-Uma classe vista em dois nomes de rodada distintos do mesmo trabalho arma o disjuntor para **todas** as correções. Repetir o mesmo par classe e rodada não conta novamente. O despacho consulta as ocorrências registradas, sem contar a si próprio como rodada.
+Com as travas, o despacho de correção testa a rodada e as classes do cabeçalho (separadas por vírgula) e registra a rodada junto com o despacho aceito. Se uma classe se repetir em outra rodada desde a última decisão, o hook recusa a correção inteira e preserva o registro. Repetir o mesmo par classe e rodada conta uma vez.
 
-Pare e peça uma leitura fresca do histórico. Depois registre, por exemplo, `decisao filtro --texto "Redesenhar a identidade antes de retomar, conforme a revisão."` Uma decisão posterior ocupa posição maior na lista de eventos que a ocorrência que armou o disjuntor. O relógio não participa. A decisão libera o encaminhamento e preserva o histórico: outra rodada inédita com classe já vista torna a armar. Se a decisão for aceitar pela regra de parada, feche o trabalho.
+Pare e peça uma leitura fresca do histórico. Para retomar, registre a decisão com `decisao` e reenvie o despacho. O revisor ou orquestrador também pode usar `rodada` para guardar achados de revisão. Uma classe registrada pela CLI em uma rodada inédita que repete a classe de uma rodada anterior bloqueia **todas** as correções até uma decisão posterior. Se a decisão for aceitar pela regra de parada, feche o trabalho.
 
 Os registros ficam em `~/.prumo/trabalhos/<id>.json`. Com `PRUMO_HOME`, ficam em `<PRUMO_HOME>/trabalhos`.

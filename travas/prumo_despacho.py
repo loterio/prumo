@@ -9,7 +9,7 @@ MOLDE = """tipo: implementar | corrigir | revisar | desenho | pesquisa | livre
 nivel: 1 | 2 | 3
 trabalho: <identificador nos níveis 2 e 3>
 rodada: <rodada da correção>
-classe: <classe da correção>
+classe: <classes da correção separadas por vírgula>
 invariante: <regra violada na correção>
 motivo: <justificativa de tipo livre>
 
@@ -74,7 +74,9 @@ def validar(entrada, registro):
     if nivel == "1":
         return
 
-    with registro.editar(campos["trabalho"]) as trabalho:
+    with registro.editar(campos["trabalho"], criar=nivel == "2") as trabalho:
+        if not trabalho and nivel == "2":
+            trabalho.update(nivel=int(nivel), eventos=[])
         if trabalho["nivel"] != int(nivel):
             raise registro.Recusa("O nivel precisa coincidir com o registro.")
         eventos = trabalho["eventos"]
@@ -85,10 +87,13 @@ def validar(entrada, registro):
             if ultimo.get("tipo") != "decisao":
                 raise registro.Recusa("Registre a revisão fresca da ficha com decisao --texto.")
         if correcao:
-            classes = registro.bloqueios(eventos)
+            rodada = registro.evento_rodada(campos["rodada"], campos["classe"].split(","), eventos)
+            rodada["origem"] = "despacho"
+            classes = registro.bloqueios([*eventos, rodada])
             if classes:
-                raise registro.Recusa("O disjuntor está armado: " + ", ".join(classes)
+                raise registro.Recusa("O disjuntor impede esta correção: " + ", ".join(classes)
                                       + ". Reveja o histórico e registre a decisão de desenho.")
+            eventos.append(rodada)
         eventos.append({"tipo": "despacho", "cabecalho": campos})
 
 

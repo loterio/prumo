@@ -15,7 +15,7 @@ Na raiz do repositório, com Python 3.9 ou superior, escolha um nível.
 
 O nível leve copia a skill para Claude e Codex e atualiza o cartão nos arquivos pessoais de instruções. No Hermes, cole o conteúdo de [cartao.md](cartao.md) nas instruções e disponibilize a [skill](skill/SKILL.md) com suas referências.
 
-O nível travas acrescenta o registro local em Python e o hook PreToolUse do Claude Code para Agent e delegação pelo T3. Abra o trabalho antes do primeiro despacho de nível 2 ou 3. Para consultar o registro e documentar uma decisão, siga os [exemplos da CLI](skill/referencias/disjuntor.md).
+Com as travas, o primeiro despacho abre o trabalho de nível 2. No nível 3, use `abrir --ficha` e registre a revisão antes de implementar ou corrigir. O hook PreToolUse do Claude Code para Agent e delegação pelo T3 registra a rodada pelo cabeçalho de cada correção aceita. Consulte os [exemplos da CLI](skill/referencias/disjuntor.md).
 
 Os instaladores preservam as demais configurações e criam cópia datada de cada arquivo existente que precisa mudar. Para ensaiar, acrescente `--alvo <pasta-temporária>` a qualquer comando.
 
