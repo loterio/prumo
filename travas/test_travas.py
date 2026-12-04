@@ -44,25 +44,45 @@ class Ensaio(unittest.TestCase):
                 f"classe: {classe}\ninvariante: Cada pedido produz um efeito.")
 
     def test_historico_de_quatro_de_dezembro(self):
-        self.cli("abrir", "ensaio", "--nivel", "2")
-        for nome in ("L", "M"):
-            self.despacho(self.corrigir(nome))
-            self.cli("rodada", "ensaio", "--rodada", nome, "--classe", "apagar-tag")
-        self.despacho(self.corrigir("N", "outra"), 2, "disjuntor")
+        self.despacho(self.corrigir("L"))
+        self.despacho(self.corrigir("M"), 2, "apagar-tag")
         self.cli("decisao", "ensaio", "--texto", "Rever a identidade antes da retomada.")
-        self.despacho(self.corrigir("N"))
-        for nome in ("N", "O", "P"):
-            self.cli("rodada", "ensaio", "--rodada", nome, "--classe", "apagar-tag",
-                     "--classe", "cota-desfaz")
-        self.assertIn("armado", self.cli("status", "ensaio"))
-        self.despacho(self.corrigir("Q"), 2, "disjuntor")
+        self.despacho(self.corrigir("M"))
+        self.despacho(self.corrigir("N", "cota-desfaz"))
+        self.despacho(self.corrigir("O", "cota-desfaz"), 2, "cota-desfaz")
         self.cli("decisao", "ensaio", "--texto", "Registrar cada pedido com chave estável.")
-        self.despacho(self.corrigir("Q"))
-        for nome in ("Q", "R"):
-            self.cli("rodada", "ensaio", "--rodada", nome, "--classe", "cota-desfaz")
-        self.despacho(self.corrigir("S"), 2, "disjuntor")
+        self.despacho(self.corrigir("Q", "cota-desfaz"))
+        self.despacho(self.corrigir("R", "cota-desfaz"), 2, "cota-desfaz")
         self.cli("decisao", "ensaio", "--texto", "Aceitar o desvio previsto no contrato.")
-        self.despacho(self.corrigir("S"), ferramenta="mcp__t3-code__delegate_task")
+        self.despacho(self.corrigir("R", "cota-desfaz"), ferramenta="mcp__t3-code__delegate_task")
+
+    def test_correcao_registra_rodada_e_classes_antes_do_despacho(self):
+        self.cli("abrir", "ensaio", "--nivel", "2")
+        caminho = self.raiz / "trabalhos/ensaio.json"
+        self.despacho(self.corrigir("A", " Cota, Tag, COTA "))
+        eventos = json.loads(caminho.read_bytes())["eventos"]
+        self.assertEqual([e["tipo"] for e in eventos], ["rodada", "despacho"])
+        self.assertEqual(eventos[0]["rodada"], "A")
+        self.assertEqual(eventos[0]["classes"], ["cota", "tag"])
+        self.despacho(self.corrigir("A", "TAG"))
+        antes = caminho.read_bytes()
+        self.despacho(self.corrigir("B", "nova, tag"), 2, "tag")
+        self.assertEqual(caminho.read_bytes(), antes)
+        self.cli("decisao", "ensaio", "--texto", "Rever o tratamento das tags.")
+        self.despacho(self.corrigir("B", "nova, tag"))
+        self.assertIn("desarmado", self.cli("status", "ensaio"))
+        self.despacho(self.corrigir("C", "tag"), 2, "tag")
+
+    def test_abertura_automatica_nivel_dois(self):
+        self.despacho("tipo: pesquisa\nnivel: 2\ntrabalho: ensaio")
+        dados = json.loads((self.raiz / "trabalhos/ensaio.json").read_bytes())
+        self.assertEqual(dados["nivel"], 2)
+        self.assertEqual([e["tipo"] for e in dados["eventos"]], ["despacho"])
+
+    def test_cabecalho_de_correcao_invalido_nao_abre(self):
+        self.despacho(self.corrigir("A", "tag, , cota"), 2, "classe")
+        self.despacho(self.corrigir("#1"), 2, "rodada")
+        self.assertFalse((self.raiz / "trabalhos/ensaio.json").exists())
 
     def test_mesma_rodada_e_ordem_do_registro(self):
         self.cli("abrir", "ensaio", "--nivel", "2")
@@ -100,6 +120,7 @@ class Ensaio(unittest.TestCase):
         self.despacho(cab + "\n\nCorrija os achados.")
         eventos = json.loads((self.raiz / "trabalhos/ensaio.json").read_bytes())["eventos"]
         self.assertEqual(eventos[-1]["cabecalho"]["motivo"], "exceção")
+        self.assertEqual(eventos[0]["tipo"], "rodada")
         for rodada in ("L", "M"):
             self.cli("rodada", "ensaio", "--rodada", rodada, "--classe", "cota-desfaz")
         self.despacho(cab + "\n\nCorrija os achados.", 2, "disjuntor")
@@ -128,6 +149,7 @@ class Ensaio(unittest.TestCase):
     def test_contrato_antes_de_executar(self):
         cab = "tipo: implementar\nnivel: 3\ntrabalho: alto"
         self.despacho(cab, 2, "abrir")
+        self.assertFalse((self.raiz / "trabalhos/alto.json").exists())
         self.cli("abrir", "alto", "--nivel", "3")
         self.despacho(cab, 2, "ficha")
         ficha = self.raiz / "ficha.md"
@@ -136,6 +158,9 @@ class Ensaio(unittest.TestCase):
         self.despacho(cab, 2, "decisao")
         self.cli("decisao", "alto", "--texto", "Revisão fresca concluída. Executar.")
         self.despacho(cab)
+        correcao = self.corrigir("A").replace("nivel: 2", "nivel: 3").replace("ensaio", "alto")
+        self.despacho(correcao)
+        self.despacho(correcao.replace("rodada: A", "rodada: B"), 2, "apagar-tag")
 
     def test_gravacoes_concorrentes(self):
         self.cli("abrir", "ensaio", "--nivel", "2")
