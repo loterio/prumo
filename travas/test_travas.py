@@ -33,8 +33,8 @@ class Ensaio(unittest.TestCase):
         entrada = {"tool_name": ferramenta, "tool_input": {chave: texto, **campos}}
         resultado = self.executar("prumo_despacho.py", entrada=json.dumps(entrada))
         self.assertEqual(resultado.returncode, codigo, resultado.stderr)
-        self.assertIn(mensagem, resultado.stderr)
         if codigo == 2:
+            self.assertIn(mensagem, resultado.stderr.splitlines()[0])
             self.assertIn("tipo:", resultado.stderr)
         else:
             self.assertEqual(resultado.stderr, "")
@@ -94,6 +94,17 @@ class Ensaio(unittest.TestCase):
         self.despacho(cab + "Corrija estes três achados.", 2, "rodada")
         self.despacho(cab + "Compare as opções.")
 
+    def test_livre_consulta_registro(self):
+        self.cli("abrir", "ensaio", "--nivel", "2")
+        cab = self.corrigir("P").replace("tipo: corrigir", "tipo: livre\nmotivo: exceção")
+        self.despacho(cab + "\n\nCorrija os achados.")
+        eventos = json.loads((self.raiz / "trabalhos/ensaio.json").read_bytes())["eventos"]
+        self.assertEqual(eventos[-1]["cabecalho"]["motivo"], "exceção")
+        for rodada in ("L", "M"):
+            self.cli("rodada", "ensaio", "--rodada", rodada, "--classe", "cota-desfaz")
+        self.despacho(cab + "\n\nCorrija os achados.", 2, "disjuntor")
+        self.despacho(cab + "\n\nAplique as correções da revisão.", 2, "disjuntor")
+
     def test_leitura(self):
         for tipo in ("Explore", "Plan", "web-fetch", "claude-code-guide"):
             self.despacho("Leia o histórico.", subagent_type=tipo)
@@ -103,6 +114,16 @@ class Ensaio(unittest.TestCase):
         resultado = self.executar("prumo_despacho.py", entrada="{")
         self.assertEqual(resultado.returncode, 0)
         self.assertIn("aviso", resultado.stderr.lower())
+
+    def test_registro_ilegivel_libera_com_aviso(self):
+        self.cli("abrir", "ensaio", "--nivel", "2")
+        arquivo = self.raiz / "trabalhos/ensaio.json"
+        arquivo.write_bytes(b"{")
+        entrada = {"tool_name": "Agent", "tool_input": {"prompt": self.corrigir("M")}}
+        resultado = self.executar("prumo_despacho.py", entrada=json.dumps(entrada))
+        self.assertEqual(resultado.returncode, 0)
+        self.assertIn("aviso", resultado.stderr)
+        self.assertEqual(arquivo.read_bytes(), b"{")
 
     def test_contrato_antes_de_executar(self):
         cab = "tipo: implementar\nnivel: 3\ntrabalho: alto"
