@@ -140,6 +140,6 @@ Quer agentes de IA assim na sua empresa? [Fale com a Solos pelo WhatsApp](https:
 
 ## Estado atual
 
-- **v0.1** implementada para uso privado. Está instalada em uma máquina, com Claude Code e Codex, nos dois níveis.
+- **v0.1** pública desde 04/12/2026. Está em uso em uma máquina, com Claude Code e Codex, nos dois níveis.
 - **Medição:** a avaliação de rodadas, custo e retrabalho será manual, depois de duas semanas de uso, a partir dos registros em `~/.prumo/trabalhos`. As regras que nunca dispararem serão cortadas.
 - **v0.2:** adoção em mais máquinas e servidores, checagem de caminho crítico no CI (`prumo-critico`) e integração com repositórios de produto.

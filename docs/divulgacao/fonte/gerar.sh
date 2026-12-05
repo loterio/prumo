@@ -15,7 +15,7 @@ foto() { # peca largura altura arquivo
 }
 
 foto capa 1280 640 capa.png
-for n in 1 2 3 4 5 6; do foto "$n" 1080 1350 "carrossel-$n.png"; done
+for n in 1 2 3 4 5 6 7 8; do foto "$n" 1080 1350 "carrossel-$n.png"; done
 
 # PDF do carrossel (LinkedIn publica carrossel como documento)
 "$CHROME" --headless=new --disable-gpu --no-pdf-header-footer \

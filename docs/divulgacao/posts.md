@@ -6,34 +6,43 @@ Página do projeto: **[soloscompany.com.br/projetos/prumo](https://soloscompany.
 
 Textos prontos para X, LinkedIn e Instagram. Todos contam a mesma história: o caso real de 04/12/2026, o porquê dos furos e o que o Prumo muda.
 
-**Antes de postar:** o repositório `loterio/prumo` ainda é privado. A ficha prevê abrir depois de duas semanas de uso, com números. Enquanto ele estiver fechado, use as chamadas marcadas como **[repo fechado]**. Quando abrir, troque pelas marcadas **[repo aberto]**.
+O repositório é público: **[github.com/loterio/prumo](https://github.com/loterio/prumo)**.
 
 ## Peças
 
 | Arquivo | Tamanho | Onde usar |
 |---|---|---|
 | [`imagens/capa.png`](imagens/capa.png) | 1280×640 | Abertura do repositório, preview social do GitHub, imagem do 1º post no X e no LinkedIn |
-| [`imagens/carrossel-1.png`](imagens/carrossel-1.png) a [`-6`](imagens/carrossel-6.png) | 1080×1350 (4:5) | Carrossel no Instagram; imagens da thread no X |
-| [`imagens/carrossel.pdf`](imagens/carrossel.pdf) | 6 páginas | Carrossel no LinkedIn (publicar como documento) |
+| [`imagens/carrossel-1.png`](imagens/carrossel-1.png) a [`-8`](imagens/carrossel-8.png) | 1080×1350 (4:5) | Carrossel no Instagram; imagens da thread no X |
+| [`imagens/carrossel.pdf`](imagens/carrossel.pdf) | 8 páginas | Carrossel no LinkedIn (publicar como documento) |
 
 Para regerar depois de mudar um texto: `sh docs/divulgacao/fonte/gerar.sh` (Chrome + internet para as fontes). O conteúdo de cada peça está em [`fonte/pecas.html`](fonte/pecas.html).
 
 Para usar a capa como preview social do repositório: GitHub → Settings → General → Social preview → enviar `capa.png`.
 
+### O carrossel
+
+Escrito para quem não é técnico. A capa é um gancho que abre uma dúvida, cada quadro tem uma ideia só, e o fim pede para salvar. A história usa duas imagens do dia a dia: a goteira que você tapa e reaparece um palmo para o lado, e o pedreiro que confere o prumo antes de levantar a parede.
+
+1. "Paguei 7 vezes pelo mesmo conserto." / "E quem errou não foi a IA."
+2. "Sabe aquela goteira que você tapa… e ela aparece um palmo pro lado?" Foi o que os agentes de IA fizeram durante um dia inteiro.
+3. O número 7 em pixel: "tentativas de consertar o mesmo erro". 60% do custo daquele trabalho foi só para refazer.
+4. "O problema não era a goteira. Era o encanamento." Ninguém parou para perguntar por que aquilo continuava voltando.
+5. "Pedreiro bom não levanta parede sem conferir o prumo." Dez segundos antes poupam a parede inteira depois.
+6. "Por isso criamos o Prumo": pensa antes quando o erro sai caro, para quando o mesmo erro volta, chama alguém de fora para olhar.
+7. "No mesmo dia, ele parou a gente." Em vez do oitavo remendo, refizemos o desenho. Ficou menor e ficou certo.
+8. "Fazer bem feito custa menos." Código aberto no GitHub, história completa no site da Solos. "Salva este post para lembrar antes de pedir o próximo conserto."
+
 ### Textos alternativos (acessibilidade)
 
-1. Capa: "Muito movimento, pouca execução. Como sete rodadas corrigindo o mesmo problema viraram uma skill que ensina agentes de IA a parar." Um peso de prumo verde-limão em pixel pende de um fio sobre fundo azul pixelado.
-2. O número 7 em pixel: "rodadas corrigindo variantes do mesmo problema". Três cartões: 60% do custo foi retrabalho; na 6ª rodada as regras foram escritas; um olhar fresco evitou a 8ª em minutos.
-3. "Por que os furos vazavam": os pedidos premiavam movimento; ninguém perguntava por que o problema voltava; o freio contava por tarefa e zerava; lição virava nota, e nota não trava nada.
-4. "Rigor do tamanho do risco": três níveis. 1 desfaz com um comando; 2 comportamento novo reversível; 3 estado, dinheiro, produção, terceiros ou credencial.
-5. "2ª ocorrência da mesma classe de problema trava as correções", com a mensagem real do disjuntor recusando uma correção.
-6. "No mesmo dia, ele nos parou": o ensaio pararia na 2ª rodada (foram sete); o redesenho tirou 183 linhas; 18 testes nas travas. "Pensar o mínimo necessário, no momento certo."
+Capa: "Muito movimento, pouca execução." Um peso de prumo verde-limão em pixel pende de um fio sobre fundo azul pixelado.
+Slides 1 a 8: o texto de cada quadro, como listado acima, sobre fundo azul pixelado; no 2, gotas verdes em pixel; no 5 e no 7, o peso de prumo.
 
 ---
 
 ## X (thread)
 
-Anexe a `capa.png` no 1º post e os slides 2, 3, 4 e 5 nos posts seguintes, um por post.
+Anexe o slide 1 no 1º post e os slides 2, 3, 5 e 7 nos posts seguintes, um por post. A `capa.png` fica para o post fixado ou o preview do link.
 
 **1/7**
 Em 4/12, meus agentes de IA passaram 7 rodadas corrigindo o mesmo problema.
@@ -79,8 +88,8 @@ O resumo de tudo isso: pensar o mínimo necessário, no momento certo.
 
 Fazer bem feito parece mais caro no começo e sai mais barato no fim, porque não tem retrabalho.
 
-**[repo fechado]** Como funciona: soloscompany.com.br/projetos/prumo. O código abre em duas semanas, com os números.
-**[repo aberto]** Página do projeto: soloscompany.com.br/projetos/prumo. Código: github.com/loterio/prumo
+Página do projeto: soloscompany.com.br/projetos/prumo
+Código: github.com/loterio/prumo
 
 ---
 
@@ -116,8 +125,7 @@ Publique o `carrossel.pdf` como documento, com o título "Prumo, da Solos: como 
 >
 > Escrevi como ele funciona na página do projeto, no site da Solos: soloscompany.com.br/projetos/prumo
 >
-> **[repo fechado]** Vou usar por duas semanas, medir e publicar os números junto com o código.
-> **[repo aberto]** O código está aberto: github.com/loterio/prumo
+> O código está aberto: github.com/loterio/prumo
 >
 > #IA #AgentesDeIA #EngenhariaDeSoftware #ClaudeCode #Produtividade
 
@@ -125,25 +133,24 @@ Publique o `carrossel.pdf` como documento, com o título "Prumo, da Solos: como 
 
 ## Instagram
 
-Carrossel com os slides 1 a 6, nessa ordem.
+Carrossel com os slides 1 a 8, nessa ordem.
 
 **Legenda:**
 
-> Muito movimento, pouca execução. 🧭
+> Sabe aquela goteira que você tapa e ela aparece um palmo pro lado?
 >
-> Em 4/12, meus agentes de IA passaram 7 rodadas corrigindo o mesmo problema. Cerca de 60% do custo foi retrabalho, e conhecimento técnico não faltou. O que faltou foi pensar na hora certa.
+> Foi o que meus agentes de IA fizeram durante um dia inteiro: sete tentativas de consertar o mesmo erro. Cada conserto fechava um furo e abria outro do lado. No fim, 60% do custo daquele trabalho foi só para refazer.
 >
-> Então criamos o Prumo, uma skill que ensina os agentes a:
-> ▪️ dar ao rigor o tamanho do risco
-> ▪️ combinar antes o que precisa ser verdade
-> ▪️ parar de corrigir quando o mesmo problema volta e repensar o desenho
+> O problema não era a goteira, era o encanamento. E ninguém parou para perguntar por que aquilo continuava voltando.
 >
-> No mesmo dia, ele parou a gente num trabalho real. O redesenho tirou 183 linhas em vez de somar mais um remendo.
+> Pedreiro bom confere o prumo antes de levantar a parede. Então criamos o Prumo, um jeito de trabalhar que os nossos agentes seguem antes de mexer em qualquer coisa: pensar antes quando o erro sai caro, parar quando o mesmo erro volta e chamar alguém de fora para olhar.
 >
-> Fazer bem feito parece mais caro no começo e sai mais barato no fim.
+> No mesmo dia, ele parou a gente. Em vez do oitavo remendo, refizemos o desenho, e ficou menor e certo.
 >
-> Arrasta para o lado para ver como funciona. O caso completo está no site da Solos: soloscompany.com.br/projetos/prumo (link na bio).
+> Fazer bem feito custa menos. Salva para lembrar antes de pedir o próximo conserto.
 >
-> #inteligenciaartificial #agentesdeia #programacao #produtividade #claudecode #tecnologia
+> A história completa está no site da Solos e o código está aberto no GitHub. Link na bio.
+>
+> #inteligenciaartificial #agentesdeia #automacao #produtividade #empreendedorismo #tecnologia
 
-**Stories (opcional):** slide 2 com a enquete "Seus agentes já corrigiram o mesmo bug mais de uma vez?" e o slide 6 com link para o post.
+**Stories (opcional):** slide 2 com a enquete "Já pagou duas vezes pelo mesmo conserto?" e o slide 8 com link para o post.

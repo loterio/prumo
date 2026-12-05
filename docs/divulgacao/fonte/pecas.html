@@ -52,7 +52,7 @@ canvas.px{image-rendering:pixelated;display:block;align-self:flex-start;flex:non
 /* ---------- utilidades ---------- */
 const P = new URLSearchParams(location.search);
 const PECA = P.get('peca') || 'capa';
-const SEMENTE = {capa:7,1:11,2:23,3:5,4:41,5:13,6:3}[PECA] || 1;
+const SEMENTE = {capa:7,1:11,2:23,3:5,4:41,5:13,6:3,7:17,8:29}[PECA] || 1;
 let s = SEMENTE * 9301 + 49297;
 const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
@@ -200,7 +200,7 @@ function marca(escura){
 function topo(n,escura){
   const t=el('div',{class:'topo'});
   t.append(marca(escura));
-  if(n)t.append(el('span',{class:'pag'},`${n} / 6`));
+  if(n)t.append(el('span',{class:'pag'},`${n} / 8`));
   return t;
 }
 /* ícones pequenos: x rosa e check verde em pixel */
@@ -215,6 +215,14 @@ function sinal(tipo,u=6){
   return c;
 }
 
+/* gotas em pixel (slide da goteira) */
+function gotas(){
+  const u=11, m=['..#..','.###.','#####','#####','.###.'];
+  const c=el('canvas',{class:'px',width:16*u,height:30*u});
+  const g=c.getContext('2d');
+  [[1,0,1],[9,8,.8],[3,16,.6],[10,23,.45]].forEach(([x,y,a])=>m.forEach((l,j)=>[...l].forEach((p,i)=>{if(p==='#'){g.fillStyle="#B9FC00";g.fillRect((x+i)*u,(y+j)*u,u,u)}})));
+  return c;
+}
 /* ---------- campos de gradiente ---------- */
 const campoClaro=(x,y)=>0.04+0.62*Math.pow(y,1.5)+0.42*Math.pow(x,2.2)*(0.4+y);
 const campoClaroTopo=(x,y)=>0.03+0.5*Math.pow(y,1.8)+0.5*Math.pow(x,2.4)*(0.3+y);
@@ -257,109 +265,85 @@ capa(){
   Object.assign(p.style,{position:'absolute',right:'150px',top:'0px'});
   peca.append(p);
 },
+/* carrossel 2: história para quem não é técnico (8 quadros) */
 1(){
   const W=1080,H=1350;
-  const c=montar(W,H,false,CLARA,campoClaro,18);
-  peca.append(marcadores(W,H,6,false));
-  c.append(topo(1));
-  c.append(el('div',{style:'margin-top:90px'},'<span class="chip">04/12/2026 · caso real</span>'));
-  c.append(el('h1',{style:'font-size:104px;margin-top:40px'},'Muito<br>movimento,<br>pouca<br>execução.'));
-  c.append(el('p',{class:'sub',style:'margin-top:44px;max-width:560px'},'Como sete rodadas corrigindo o mesmo problema viraram uma skill que ensina agentes de IA a parar.'));
-  const p=peso(20,{fio:860,corFio:'rgba(5,11,46,.45)'});
-  Object.assign(p.style,{position:'absolute',right:'110px',top:'0'});
-  peca.append(p);
+  const c=montar(W,H,true,ESCURA,campoEscuro(.75,.62,.5),18);
+  c.append(topo(1,true));
+  c.append(el('h1',{style:'font-size:120px;margin-top:150px;line-height:.98'},'Paguei 7 vezes pelo mesmo conserto.'));
+  c.append(el('p',{class:'sub',style:'margin-top:48px;font-size:46px;color:#B9FC00;font-weight:600'},'E quem errou não foi a IA.'));
+  c.append(el('p',{class:'mono',style:'margin-top:auto;font-size:24px;letter-spacing:.12em;color:#C9D6FF'},'ARRASTA PRO LADO'));
 },
 2(){
   const W=1080,H=1350;
-  const c=montar(W,H,true,ESCURA,campoEscuro(.5,.3,.55),18);
-  peca.append(marcadores(W,H,6,true));
-  c.append(topo(2,true));
-  const n=pontos('7',{u:58,cor:'#9DB8FF'});
-  n.style.marginTop='90px';
-  c.append(n);
-  c.append(el('h1',{style:'font-size:74px;margin-top:48px'},'rodadas corrigindo<br>variantes do mesmo<br>problema.'));
-  const gr=el('div',{class:'grade',style:'grid-template-columns:1fr 1fr 1fr;margin-top:auto'});
-  [['60%','do custo foi retrabalho, pela estimativa da ficha'],['6ª','rodada em que as regras foram escritas'],['8ª','rodada que um olhar fresco evitou em minutos']].forEach(([num,txt])=>{
-    const k=el('div',{class:'card',style:'padding:30px'});
-    k.append(pontos(num,{u:11,cor:'#B9FC00'}));
-    k.append(el('div',{class:'rot',style:'font-size:24px'},txt));
-    gr.append(k);
-  });
-  c.append(gr);
+  const c=montar(W,H,false,CLARA,campoClaro,18);
+  peca.append(marcadores(W,H,5,false));
+  c.append(topo(2));
+  c.append(el('h1',{style:'font-size:92px;margin-top:110px'},'Sabe aquela goteira que você tapa…'));
+  c.append(el('h1',{style:'font-size:92px;margin-top:30px;color:#0131CD'},'e ela aparece um palmo pro lado?'));
+  c.append(el('p',{class:'sub',style:'margin-top:60px;max-width:820px'},'Foi isso que meus agentes de IA fizeram durante um dia inteiro de trabalho.'));
+  const g=gotas(); Object.assign(g.style,{position:'absolute',right:'200px',bottom:'110px'}); peca.append(g);
 },
 3(){
   const W=1080,H=1350;
-  const c=montar(W,H,false,CLARA,campoClaroTopo,18);
-  peca.append(marcadores(W,H,6,false));
-  c.append(topo(3));
-  c.append(el('h1',{style:'font-size:92px;margin-top:80px'},'Por que os furos<br>vazavam.'));
-  const k=el('div',{class:'card lista',style:'margin-top:56px'});
-  [
-    'Os pedidos premiavam movimento: “corrija estes N achados”, “ache mais”.',
-    'Ninguém tinha a pergunta: por que isso continua aparecendo?',
-    'O freio contava por tarefa. Cada frente nova zerava o contador.',
-    'As lições viravam nota. E nota não trava nada.',
-  ].forEach(t=>{const it=el('div',{class:'item'});it.append(sinal('x'));it.append(el('span',{},t));k.append(it)});
+  const c=montar(W,H,true,ESCURA,campoEscuro(.5,.35,.55),18);
+  peca.append(marcadores(W,H,5,true));
+  c.append(topo(3,true));
+  const n=pontos('7',{u:62,cor:'#9DB8FF'}); n.style.marginTop='90px'; c.append(n);
+  c.append(el('h1',{style:'font-size:80px;margin-top:50px'},'tentativas de consertar o mesmo erro.'));
+  const k=el('div',{class:'card',style:'margin-top:auto;display:flex;gap:36px;align-items:center'});
+  k.append(pontos('60%',{u:13,cor:'#B9FC00'}));
+  k.append(el('div',{class:'rot',style:'margin:0;font-size:32px;color:#fff'},'do custo daquele trabalho foi só para refazer.'));
   c.append(k);
-  c.append(el('div',{class:'faixa',style:'margin-top:auto'},'Não faltou conhecimento técnico.<br>Faltou pensar na hora certa.'));
 },
 4(){
   const W=1080,H=1350;
   const c=montar(W,H,false,CLARA,campoClaro,18);
   peca.append(marcadores(W,H,5,false));
   c.append(topo(4));
-  c.append(el('h1',{style:'font-size:90px;margin-top:80px'},'Rigor do tamanho<br>do risco.'));
-  const gr=el('div',{class:'grade',style:'margin-top:52px'});
-  [
-    ['1','Desfaz com um comando','Faz, confere rodando, commit.'],
-    ['2','Comportamento novo, reversível','Plano de 5 linhas, testes, uma revisão e no máximo uma rodada de correção.'],
-    ['3','Estado, dinheiro, produção, terceiros ou credencial','Ficha de uma página, revisão fresca do desenho, disjuntor e prova ponta a ponta antes de ligar.'],
-  ].forEach(([n,t,d])=>{
-    const k=el('div',{class:'card',style:'display:flex;gap:34px;align-items:flex-start;padding:34px 40px'});
-    k.append(pontos(n,{u:14,cor:'#0131CD'}));
-    const tx=el('div');
-    tx.append(el('div',{style:'font-family:Inter Tight;font-weight:700;font-size:36px;letter-spacing:-.02em;line-height:1.15'},t));
-    tx.append(el('div',{class:'rot',style:'font-size:28px'},d));
-    k.append(tx);gr.append(k);
-  });
-  c.append(gr);
-  c.append(el('div',{style:'margin-top:auto'},'<span class="chip">Na dúvida entre 1 e 2, é 1</span>'));
+  c.append(el('h1',{style:'font-size:100px;margin-top:120px'},'O problema não era a goteira.'));
+  c.append(el('h1',{style:'font-size:100px;margin-top:24px;color:#0131CD'},'Era o encanamento.'));
+  c.append(el('div',{class:'faixa',style:'margin-top:auto;font-size:44px'},'Ninguém parou para perguntar:<br>“por que isso continua voltando?”'));
 },
 5(){
   const W=1080,H=1350;
-  const c=montar(W,H,true,ESCURA,campoEscuro(.8,.62,.42),18);
-  peca.append(marcadores(W,H,0,true));
+  const c=montar(W,H,true,ESCURA,campoEscuro(.78,.55,.45),18);
   c.append(topo(5,true));
-  const n=pontos('2ª',{u:46,cor:'#9DB8FF'});
-  n.style.marginTop='90px';
-  c.append(n);
-  c.append(el('h1',{style:'font-size:62px;margin-top:44px;max-width:860px'},'ocorrência da mesma classe de problema trava as correções.'));
-  c.append(el('p',{class:'sub',style:'margin-top:30px;font-size:32px;color:#C9D6FF;max-width:600px'},'Um olhar fresco lê o histórico, não o código, e decide: redesenhar ou parar.'));
-  const k=el('div',{class:'card terminal',style:'margin-top:auto;padding:34px 38px'});
-  k.innerHTML='<span class="ok">tipo: corrigir · rodada: M · classe: apagar-tag</span>\n<span class="nao">Prumo: O disjuntor impede esta correção: apagar-tag. Reveja o histórico e registre a decisão de desenho.</span>';
-  c.append(k);
-  const p=peso(16,{fio:240});
-  Object.assign(p.style,{position:'absolute',right:'130px',top:'0'});
-  peca.append(p);
+  c.append(el('h1',{style:'font-size:84px;margin-top:110px;max-width:620px'},'Pedreiro bom não levanta parede sem conferir o prumo.'));
+  c.append(el('p',{class:'sub',style:'margin-top:50px;font-size:40px;max-width:560px;color:#C9D6FF'},'Dez segundos antes poupam a parede inteira depois.'));
+  const p=peso(22,{fio:470}); Object.assign(p.style,{position:'absolute',right:'90px',top:'0'}); peca.append(p);
 },
 6(){
   const W=1080,H=1350;
-  const c=montar(W,H,false,CLARA,campoClaroTopo,18);
-  peca.append(marcadores(W,H,6,false));
+  const c=montar(W,H,false,CLARA,campoClaro,18);
+  peca.append(marcadores(W,H,5,false));
   c.append(topo(6));
-  c.append(el('h1',{style:'font-size:88px;margin-top:80px'},'No mesmo dia,<br>ele nos parou.'));
-  const k=el('div',{class:'card',style:'margin-top:52px'});
-  const gr=el('div',{class:'grade',style:'grid-template-columns:1fr;gap:34px'});
-  [['2ª','rodada em que o ensaio sobre o histórico teria parado. Foram sete.'],
-   ['-183','linhas de produção no redesenho, que tirou caminho em vez de remendar.'],
-   ['18','testes nas travas, incluindo o ensaio sobre o histórico real.']].forEach(([num,txt])=>{
-    const row=el('div',{style:'display:flex;gap:34px;align-items:center'});
-    const box=el('div',{style:'width:270px;flex:none'});box.append(pontos(num,{u:12,cor:'#0131CD'}));
-    row.append(box);row.append(el('div',{class:'rot',style:'margin:0;font-size:29px;color:#0A1640'},txt));
-    gr.append(row);
-  });
-  k.append(gr);c.append(k);
-  c.append(el('div',{class:'faixa',style:'margin-top:auto;font-size:46px'},'Pensar o mínimo necessário,<br>no momento certo.'));
+  c.append(el('h1',{style:'font-size:96px;margin-top:100px'},'Por isso criamos o Prumo.'));
+  c.append(el('p',{class:'sub',style:'margin-top:30px'},'Um jeito de trabalhar que a IA segue antes de mexer em qualquer coisa:'));
+  const k=el('div',{class:'card lista',style:'margin-top:44px'});
+  ['Pensa antes quando o erro sai caro.','Para quando o mesmo erro volta.','Chama alguém de fora para olhar.']
+    .forEach(t=>{const it=el('div',{class:'item',style:'font-size:40px;font-weight:600'});it.append(sinal('ok',7));it.append(el('span',{},t));k.append(it)});
+  c.append(k);
+},
+7(){
+  const W=1080,H=1350;
+  const c=montar(W,H,true,ESCURA,campoEscuro(.3,.7,.55),18);
+  peca.append(marcadores(W,H,5,true));
+  c.append(topo(7,true));
+  c.append(el('h1',{style:'font-size:100px;margin-top:120px'},'No mesmo dia, ele parou a gente.'));
+  c.append(el('p',{class:'sub',style:'margin-top:50px;font-size:42px;color:#C9D6FF;max-width:860px'},'Em vez do oitavo remendo, refizemos o desenho.'));
+  c.append(el('p',{class:'sub',style:'margin-top:24px;font-size:42px;color:#B9FC00;font-weight:600'},'Ficou menor. E ficou certo.'));
+  const p=peso(16,{fio:120}); Object.assign(p.style,{position:'absolute',right:'150px',bottom:'150px'}); peca.append(p);
+},
+8(){
+  const W=1080,H=1350;
+  const c=montar(W,H,false,CLARA,campoClaroTopo,18);
+  peca.append(marcadores(W,H,5,false));
+  c.append(topo(8));
+  c.append(el('h1',{style:'font-size:104px;margin-top:120px'},'Fazer bem feito custa menos.'));
+  c.append(el('p',{class:'sub',style:'margin-top:40px;max-width:840px'},'O código do Prumo está aberto no GitHub. A história completa está no site da Solos.'));
+  c.append(el('p',{class:'mono',style:'margin-top:40px;font-size:30px;color:#0131CD;font-weight:600'},'github.com/loterio/prumo'));
+  c.append(el('div',{class:'faixa',style:'margin-top:auto;font-size:44px'},'Salva este post para lembrar antes de pedir o próximo conserto.'));
 },
 };
 PECAS[PECA]();
