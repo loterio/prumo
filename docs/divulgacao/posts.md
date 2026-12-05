@@ -1,5 +1,9 @@
 # Divulgação do Prumo
 
+Página do projeto: **[soloscompany.com.br/projetos/prumo](https://soloscompany.com.br/projetos/prumo)**. Todas as peças levam no canto inferior direito o logo da Solos, discreto, com esse endereço.
+
+**Títulos e SEO:** todo título fala da solução (agentes de IA sem retrabalho), da Solos e do que a Solos faz, com Fabio Lotério como autor. Na página, o título para o Google é "Prumo: skill para agentes de IA sem retrabalho | Solos".
+
 Textos prontos para X, LinkedIn e Instagram. Todos contam a mesma história: o caso real de 04/12/2026, o porquê dos furos e o que o Prumo muda.
 
 **Antes de postar:** o repositório `loterio/prumo` ainda é privado. A ficha prevê abrir depois de duas semanas de uso, com números. Enquanto ele estiver fechado, use as chamadas marcadas como **[repo fechado]**. Quando abrir, troque pelas marcadas **[repo aberto]**.
@@ -75,14 +79,14 @@ O resumo de tudo isso: pensar o mínimo necessário, no momento certo.
 
 Fazer bem feito parece mais caro no começo e sai mais barato no fim, porque não tem retrabalho.
 
-**[repo fechado]** Abro o repositório depois de duas semanas de uso, com os números. Quem quiser testar antes, me chama.
-**[repo aberto]** O repositório: github.com/loterio/prumo
+**[repo fechado]** Como funciona: soloscompany.com.br/projetos/prumo. O código abre em duas semanas, com os números.
+**[repo aberto]** Página do projeto: soloscompany.com.br/projetos/prumo. Código: github.com/loterio/prumo
 
 ---
 
 ## LinkedIn
 
-Publique o `carrossel.pdf` como documento, com o título "Prumo: por que meus agentes de IA pararam de corrigir em círculo".
+Publique o `carrossel.pdf` como documento, com o título "Prumo, da Solos: como fazer agentes de IA pararem de corrigir em círculo". O título fala da solução, da Solos e do que fazemos, que é o que aparece na busca.
 
 > Em 4/12, meus agentes de IA passaram sete rodadas corrigindo o mesmo problema.
 >
@@ -110,8 +114,10 @@ Publique o `carrossel.pdf` como documento, com o título "Prumo: por que meus ag
 >
 > Fazer bem feito parece mais caro no começo e sai mais barato no fim.
 >
-> **[repo fechado]** Vou usar por duas semanas, medir e publicar os números junto com o repositório.
-> **[repo aberto]** O repositório está aberto: github.com/loterio/prumo
+> Escrevi como ele funciona na página do projeto, no site da Solos: soloscompany.com.br/projetos/prumo
+>
+> **[repo fechado]** Vou usar por duas semanas, medir e publicar os números junto com o código.
+> **[repo aberto]** O código está aberto: github.com/loterio/prumo
 >
 > #IA #AgentesDeIA #EngenhariaDeSoftware #ClaudeCode #Produtividade
 
@@ -136,7 +142,7 @@ Carrossel com os slides 1 a 6, nessa ordem.
 >
 > Fazer bem feito parece mais caro no começo e sai mais barato no fim.
 >
-> Arrasta para o lado para ver como funciona →
+> Arrasta para o lado para ver como funciona. O caso completo está no site da Solos: soloscompany.com.br/projetos/prumo (link na bio).
 >
 > #inteligenciaartificial #agentesdeia #programacao #produtividade #claudecode #tecnologia
 

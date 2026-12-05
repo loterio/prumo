@@ -2,9 +2,11 @@
   <img src="docs/divulgacao/imagens/capa.png" alt="Prumo: muito movimento, pouca execução. Uma skill para agentes de IA enquadrarem o risco, combinarem o que precisa ser verdade e pararem de corrigir em círculo." width="100%">
 </p>
 
-# Prumo
+# Prumo: skill para agentes de IA pararem de corrigir em círculo
 
-**Uma skill para agentes de IA pensarem o mínimo necessário no momento certo, e não refazerem o trabalho.**
+**Da [Solos](https://soloscompany.com.br), criada por [Fabio Lotério](https://www.linkedin.com/in/fabio-vitor-loterio-651733188). Faz agentes de IA pensarem o mínimo necessário no momento certo, para não refazerem o trabalho.**
+
+Página do projeto: **[soloscompany.com.br/projetos/prumo](https://soloscompany.com.br/projetos/prumo)**
 
 O Prumo enquadra cada tarefa pelo risco, combina antes do código o que precisa ser verdade e decide quando parar de corrigir. Também serve para decisões com dúvida ou controvérsia, mesmo quando o agente não constrói nada. Funciona sozinho no Claude Code, no Codex e no Hermes, e aproveita o [superpowers](https://github.com/obra/superpowers) quando ele está instalado.
 
@@ -129,6 +131,12 @@ docs/desenho.md             a ficha de desenho da v0.1, com as invariantes do pr
 docs/origem.md              o caso de 04/12/2026
 docs/divulgacao/            capa, carrossel, textos dos posts e o gerador das peças
 ```
+
+## Feito pela Solos
+
+A [Solos](https://soloscompany.com.br) é a empresa de tecnologia de Fabio Lotério, em Brusque, Santa Catarina. Fazemos sites, lojas virtuais e [automação com IA e agentes de IA para empresas](https://soloscompany.com.br/servicos/desenvolvimento-ia), como a [secretária de IA no WhatsApp](https://soloscompany.com.br/servicos/secretaria-ia-whatsapp). O Prumo é o método que os nossos próprios agentes seguem para entregar com menos retrabalho.
+
+Quer agentes de IA assim na sua empresa? [Fale com a Solos pelo WhatsApp](https://wa.me/5547984698924?text=Ol%C3%A1!%20Vi%20o%20Prumo%20no%20GitHub%20e%20quero%20conversar%20sobre%20agentes%20de%20IA.).
 
 ## Estado atual
 

@@ -39,6 +39,9 @@ h1{font-family:"Inter Tight";font-weight:700;letter-spacing:-.035em;line-height:
 .escura .rot{color:#C9D6FF}
 canvas.px{image-rendering:pixelated;display:block;align-self:flex-start;flex:none}
 .faixa{background:#0131CD;color:#fff;border-radius:26px;padding:34px 40px;font-family:'Inter Tight';font-weight:700;letter-spacing:-.02em;font-size:40px;line-height:1.2;box-shadow:0 18px 50px rgba(1,25,110,.25)}
+.assinatura{position:absolute;right:30px;bottom:26px;display:flex;align-items:center;gap:12px;opacity:.5;
+  font-family:"JetBrains Mono";font-size:17px;letter-spacing:.02em;color:#fff}
+.assinatura img{width:30px;height:30px;display:block}
 .terminal{font-family:"JetBrains Mono";font-size:22px;line-height:1.55;white-space:pre-wrap}
 .terminal .ok{color:#9DB8FF}.terminal .nao{color:var(--limao)}
 </style>
@@ -217,6 +220,15 @@ const campoClaro=(x,y)=>0.04+0.62*Math.pow(y,1.5)+0.42*Math.pow(x,2.2)*(0.4+y);
 const campoClaroTopo=(x,y)=>0.03+0.5*Math.pow(y,1.8)+0.5*Math.pow(x,2.4)*(0.3+y);
 const campoEscuro=(cx,cy,r=.45)=>(x,y)=>{const d=Math.hypot((x-cx)*1.1,(y-cy));return clamp(0.12+0.62*Math.exp(-(d*d)/(r*r))+0.08*y,0,1)};
 
+/* assinatura discreta: logo da Solos + endereço da página */
+const URL_PAGINA='soloscompany.com.br/projetos/prumo';
+const LOGO_SOLOS='data:image/svg+xml;utf8,'+encodeURIComponent('<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path d="M13.4453 11.6924C34.6278 -3.78159 235.064 -4.01256 246.681 11.6924C258.297 27.3991 259.891 236.874 246.681 248.19C233.469 259.507 27.7958 257.66 13.4453 248.19C-0.904049 238.721 -7.73697 27.1673 13.4453 11.6924ZM199.844 55.792C195.5 50.3547 58.3997 51.1315 55.0898 55.792C51.7813 60.4525 50.2305 123.887 55.0898 128.29C59.9493 132.692 163.655 139.527 163.655 164.539C163.655 189.55 59.9493 164.539 55.0898 164.539C50.2307 164.54 51.7813 196.645 55.0898 200.788C58.4013 204.931 195.5 204.413 199.844 200.788C204.186 197.163 204.186 133.47 199.844 128.29C195.501 123.112 89.4689 108.715 91.2783 92.041C93.0882 75.3668 193.95 95.6658 199.844 92.041C205.737 88.4155 204.186 61.2293 199.844 55.792Z" fill="#FFFFFF"/></svg>');
+function assinatura(){
+  const d=el('div',{class:'assinatura'});
+  d.append(el('span',{},URL_PAGINA));
+  const i=el('img',{src:LOGO_SOLOS,alt:'Solos'}); d.append(i);
+  peca.append(d);
+}
 /* ---------- peças ---------- */
 const peca=document.getElementById('peca');
 function montar(W,H,escura,rampa,campo,cel){
@@ -351,6 +363,7 @@ capa(){
 },
 };
 PECAS[PECA]();
+assinatura();
 document.fonts.ready.then(()=>document.body.setAttribute('data-pronto','1'));
 </script>
 </body>
