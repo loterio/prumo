@@ -10,3 +10,7 @@ Leia a ficha, o histórico e a evidência da execução. No nível 2, leia tamb�
 Registre melhorias opcionais à parte. Um achado sem contrato não bloqueia. “Nada bloqueia” encerra a revisão sem redespacho. Uma classe repetida aciona o disjuntor.
 
 Depois da ficha de nível 3, faça uma revisão de desenho e uma de código. Limite a única rodada de correção aos achados da revisão de código. Confira a correção com testes. Registre por escrito o que surgir depois e use a prova real ponta a ponta das invariantes para autorizar a entrada no ar.
+
+## Telas
+
+Uma régua automática verde não prova que a tela está boa. Em trabalho com interface, a prova é a captura lado a lado de cada tela nova com a tela de referência da ficha, no mesmo tamanho de janela, no computador e no celular. Um revisor fresco, com visão, compara a estrutura (ocupação da área, cabeçalho, cartões, navegação, campos e estados) e bloqueia quando a tela diverge do molde sem uma decisão registrada. A tela só vai para o aceite humano depois dessa aprovação.
